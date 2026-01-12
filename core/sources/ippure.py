@@ -35,7 +35,7 @@ class IPPureSource(BaseCheckSource):
                     f_score = data.get("fraudScore")
                     if f_score is not None:
                         result["pure_score"] = f"{f_score}%"
-                        result["pure_emoji"] = self.get_emoji(result["pure_score"])
+                        result["pure_emoji"] = self.get_emoji_square(result["pure_score"])
 
                     if country_code := data.get("countryCode"):
                         result["flag_emoji"] = code_to_flag_emoji(country_code)

@@ -20,14 +20,14 @@ class Ping0Source(BaseCheckSource):
             if "+" in shared_str:
                 upper += 1
             if upper <= 10:
-                return "🟢"
+                return "🌕"
             if upper <= 100:
                 return "🟡"
             if upper <= 1000:
-                return "🟠"
+                return "🌗"
             if upper <= 10000:
-                return "🔴"
-            return "⚫"
+                return "🌘"
+            return "🌑"
         except Exception:
             return "❓"
 

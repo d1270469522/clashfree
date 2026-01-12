@@ -1,7 +1,8 @@
 import asyncio
 import re
-from typing import Dict, Optional
 from collections import Counter
+from typing import Dict, Optional
+
 from playwright.async_api import async_playwright
 
 from .base import BaseCheckSource
@@ -86,7 +87,7 @@ class BrowserSource(BaseCheckSource):
             score_match = re.search(r"IPPure系数.*?(\d+%)", text, re.DOTALL)
             if score_match:
                 result["pure_score"] = score_match.group(1)
-                result["pure_emoji"] = self.get_emoji(result["pure_score"])
+                result["pure_emoji"] = self.get_emoji_square(result["pure_score"])
 
             # 2. Bot Ratio
             bot_match = re.search(r"bot\s*(\d+(\.\d+)?)%", text, re.IGNORECASE)
@@ -95,7 +96,7 @@ class BrowserSource(BaseCheckSource):
                 if not val.endswith("%"):
                     val += "%"
                 result["bot_score"] = val
-                result["bot_emoji"] = self.get_emoji(val)
+                result["bot_emoji"] = self.get_emoji_circle(val)
 
             # 3. Attributes
             attr_match = re.search(r"IP属性\s*\n\s*(.+)", text)

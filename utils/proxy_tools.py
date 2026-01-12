@@ -1,9 +1,9 @@
+import itertools
 import re
 import secrets
-import itertools
-from ruamel.yaml import CommentedMap
 
 import mmh3
+from ruamel.yaml import CommentedMap
 
 
 async def proxy_hash_name(proxy: dict | CommentedMap) -> dict | CommentedMap | None:

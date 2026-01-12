@@ -1,15 +1,13 @@
 import asyncio
 import os
-import re
 import sys
-from datetime import datetime
 
 from ruamel.yaml import CommentedMap
 
 from core.clash_api import ClashController
-from utils.config_loader import get_config_path, load_config, load_config_rt, save_config_rt
-from utils.proxy_tools import random_emoji, sort_proxies, proxy_hash_name
 from utils.clash_config import clash_config
+from utils.config_loader import get_config_path, load_config, load_config_rt, save_config_rt
+from utils.proxy_tools import proxy_hash_name, random_emoji
 
 cfg = load_config("config.yaml") or {}
 if profiles_name := cfg.get("profiles_name"):
