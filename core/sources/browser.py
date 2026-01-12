@@ -1,7 +1,7 @@
 import asyncio
 import re
 from typing import Dict, Optional
-
+from collections import Counter
 from playwright.async_api import async_playwright
 
 from .base import BaseCheckSource
@@ -55,6 +55,7 @@ class BrowserSource(BaseCheckSource):
         result = {
             "pure_emoji": "❓",
             "bot_emoji": "❓",
+            "flag_emoji": "❓",
             "ip_attr": "❓",
             "ip_src": "❓",
             "pure_score": "❓",
@@ -73,6 +74,12 @@ class BrowserSource(BaseCheckSource):
                 pass
 
             await page.wait_for_timeout(2000)
+
+            # 0. Flag Emoji
+            content = await page.content()
+            flag_match = re.findall(r'<img[^>]*class="flag-img"[^>]*alt="([^"]*)"', content)
+            if flag_match:
+                result["flag_emoji"] = Counter(flag_match).most_common(1)[0][0]
             text = await page.inner_text("body")
 
             # 1. IPPure Score
@@ -119,7 +126,8 @@ class BrowserSource(BaseCheckSource):
             if info == "|" or not info:
                 info = "未知"
 
-            result["full_string"] = f"【{result['pure_emoji']}{result['bot_emoji']} {info}】"
+            flag = result["flag_emoji"] if result["flag_emoji"] != "❓" else ""
+            result["full_string"] = f"【{flag}{result['pure_emoji']}{result['bot_emoji']} {info}】"
 
         except Exception as e:
             result["error"] = str(e)

@@ -3,6 +3,8 @@ from typing import Dict, Optional
 
 from curl_cffi.requests import AsyncSession
 
+from utils.proxy_tools import code_to_flag_emoji
+
 from .base import BaseCheckSource
 
 
@@ -55,10 +57,17 @@ class Ping0Source(BaseCheckSource):
                     "shared_users": "N/A",
                     "pure_emoji": "❓",
                     "shared_emoji": "❓",
+                    "flag_emoji": "❓",
                     "full_string": "",
                     "error": None,
                     "source": "ping0",
                 }
+
+                # 0. Flag
+                flag_match = re.search(r"/images/flag/[a-z]{2}\.png", html)
+                if flag_match:
+                    country_code = flag_match.group(1)
+                    result["flag_emoji"] = code_to_flag_emoji(country_code)
 
                 # 1. IP
                 ip_match = re.search(r"window\.ip\s*=\s*'([^']+)'", html)
@@ -114,7 +123,8 @@ class Ping0Source(BaseCheckSource):
                 if info == "|" or not info:
                     info = "未知"
 
-                result["full_string"] = f"【{result['pure_emoji']}{result['shared_emoji']} {info}】"
+                flag = result["flag_emoji"] if result["flag_emoji"] != "❓" else ""
+                result["full_string"] = f"【{flag}{result['pure_emoji']}{result['shared_emoji']} {info}】"
 
                 return result
 

@@ -3,6 +3,8 @@ from typing import Dict, Optional
 
 from curl_cffi.requests import Session
 
+from utils.proxy_tools import code_to_flag_emoji
+
 from .base import BaseCheckSource
 
 
@@ -12,6 +14,7 @@ class IPPureSource(BaseCheckSource):
         result = {
             "pure_emoji": "❓",
             "shared_emoji": "❓",
+            "flag_emoji": "❓",
             "ip_attr": "❓",
             "ip_src": "❓",
             "pure_score": "❓",
@@ -34,6 +37,9 @@ class IPPureSource(BaseCheckSource):
                         result["pure_score"] = f"{f_score}%"
                         result["pure_emoji"] = self.get_emoji(result["pure_score"])
 
+                    if country_code := data.get("countryCode"):
+                        result["flag_emoji"] = code_to_flag_emoji(country_code)
+
                     is_resi = data.get("isResidential", False)
                     result["ip_attr"] = "住宅" if is_resi else "机房"
 
@@ -47,7 +53,8 @@ class IPPureSource(BaseCheckSource):
                     info = f"{attr}|{src}".strip()
                     if info == "|" or not info:
                         info = "未知"
-                    result["full_string"] = f"【{result['pure_emoji']} {info}】"
+                    flag = result["flag_emoji"] if result["flag_emoji"] != "❓" else ""
+                    result["full_string"] = f"【{flag}{result['pure_emoji']} {info}】"
                 else:
                     result["error"] = f"API Error {resp.status_code}"
                     result["full_string"] = "【❌ API Error】"
