@@ -17,3 +17,8 @@ run.log
 .gemini/
 .agent/
 brain/
+
+.DS_Store
+.idea
+.venv
+.ruff_cache

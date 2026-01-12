@@ -1,5 +1,7 @@
 from typing import Dict, List, Optional
+
 from core.ip_checker import IPChecker
+
 
 class AppState:
     def __init__(self):
@@ -12,6 +14,7 @@ class AppState:
         self.total: int = 0
         self.current_node: str = ""
         self.events: List[Dict] = []
+
 
 # Global instance
 state = AppState()

@@ -3,19 +3,21 @@ Clash IP Checker - Web Configuration Interface
 FastAPI backend with SSE progress and REST API
 """
 
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 import os
 import sys
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from contextlib import asynccontextmanager
+
 from routers.api import router as api_router
 from routers.views import router as views_router
-
-from contextlib import asynccontextmanager
 from state import state
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,6 +26,7 @@ async def lifespan(app: FastAPI):
     # Shutdown
     print("[Web] Shutting down, cleaning up resources...")
     await state.checker.stop()
+
 
 app = FastAPI(title="Clash IP Checker", lifespan=lifespan)
 
@@ -43,4 +46,5 @@ app.include_router(api_router)
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="127.0.0.1", port=8080)

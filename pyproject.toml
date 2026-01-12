@@ -1,0 +1,53 @@
+[project]
+name = "clash-ip-checker"
+version = "2.0.0"
+description = "Clash Node IP Checker"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.13.3",
+    "curl-cffi>=0.14.0",
+    "diskcache>=5.6.3",
+    "fastapi[standard]>=0.128.0",
+    "jinja2>=3.1.6",
+    "mmh3>=5.2.0",
+    "playwright>=1.57.0",
+    "pydantic>=2.12.5",
+    "pyyaml>=6.0.3",
+    "ruamel-yaml>=0.19.1",
+    "unicorn>=2.1.4",
+]
+
+[tool.ruff]
+exclude = [
+  ".git",
+  ".venv", 
+  ".idea",
+  ".ruff_cache",
+  ".vscode",
+  "*.yaml",
+  "*.yml",
+]
+
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+  "E", # pycodestyle
+  "F", # Pyflakes
+  "I", # isort
+]
+ignore = ["E501", "E701"]
+fixable = ["ALL"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14.11",
+]
