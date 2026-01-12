@@ -9,12 +9,14 @@ from core.clash_api import ClashController
 from core.ip_checker import IPChecker
 
 # Import Utils
-from utils.config_loader import load_config
+from utils.config_loader import load_config_rt, get_config_path, sava_config_rt
 
 # --- CONFIGURATION ---
-cfg = load_config("config.yaml") or {}
-
-CLASH_CONFIG_PATH = cfg.get("yaml_path", r"YOUR_CLASH_CONFIG_PATH_HERE")
+cfg = load_config_rt("config.yaml") or {}
+if profiles_name := cfg.get("profiles_name"):
+    CLASH_CONFIG_PATH = get_config_path(profiles_name)
+else:
+    CLASH_CONFIG_PATH = cfg.get("yaml_path", r"YOUR_CLASH_CONFIG_PATH_HERE")
 CLASH_API_URL = cfg.get("clash_api_url", "http://127.0.0.1:9097")
 CLASH_API_SECRET = cfg.get("clash_api_secret", "")
 SELECTOR_NAME = cfg.get("selector_name", "GLOBAL")
@@ -41,6 +43,17 @@ async def test_single_proxy(
     Returns the result dictionary (or error dict).
     """
     print(f"\nTesting: {proxy_name}")
+
+    # 0. Super Fast
+    delay = await controller.get_proxies_delay(proxy_name)
+    print(f"  -> Delay {delay} ...")
+    if delay == 0 or delay > 4000:
+        return {
+            "full_string": "【❌ Error】",
+            "ip": "Error",
+            "pure_score": "?",
+            "bot_score": "?",
+        }
 
     # ... switch logic same ...
 
@@ -119,12 +132,7 @@ def save_config_results(original_config: dict, results_map: Dict[str, str], outp
                         new_group_proxies.append(p_name)
                 group["proxies"] = new_group_proxies
 
-    try:
-        with open(output_path, "w", encoding="utf-8") as f:
-            yaml.dump(original_config, f, allow_unicode=True, default_flow_style=False, sort_keys=False)
-        print(f"\nSuccess! Saved updated config to: {output_path}")
-    except Exception as e:
-        print(f"Error saving config: {e}")
+    sava_config_rt(original_config, output_path)
 
 
 async def main():

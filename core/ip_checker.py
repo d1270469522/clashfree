@@ -2,6 +2,7 @@ import asyncio
 import re
 
 import aiohttp
+from diskcache import Cache
 
 from .sources.browser import BrowserSource
 from .sources.ippure import IPPureSource
@@ -19,7 +20,7 @@ class IPChecker:
         self.ippure = IPPureSource()
         self.browser_source = BrowserSource(headless=headless)
 
-        self.cache = {}  # Map IP -> Result Dict
+        self.cache = Cache(".clash_cache")  # Map IP -> Result Dict
 
     def clear_cache(self):
         """Clears the IP result cache."""
@@ -67,10 +68,10 @@ class IPChecker:
         current_ip = await self.get_simple_ip(proxy)
         if current_ip and current_ip in self.cache:
             # Strict mode: Only accept cache if it has bot_score (from browser check)
-            cached = self.cache[current_ip]
-            if "bot_score" in cached:
-                print(f"     [Cache Hit] {current_ip}")
-                return cached
+            if cached := self.cache.get(current_ip):
+                if "bot_score" in cached:
+                    print(f"     [Cache Hit] {current_ip} {proxy}")
+                    return cached
 
         if current_ip:
             print(f"     [New IP] {current_ip}")
@@ -86,7 +87,7 @@ class IPChecker:
 
         # Cache Update
         if result["ip"] != "❓" and result["pure_score"] != "❓":
-            self.cache[result["ip"]] = result.copy()
+            self.cache.set(result["ip"], result.copy(), expire=30 * 24 * 60 * 60)
 
         return result
 
