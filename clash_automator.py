@@ -9,7 +9,7 @@ from core.clash_api import ClashController
 from core.ip_checker import IPChecker
 
 # Import Utils
-from utils.config_loader import load_config_rt, get_config_path, sava_config_rt
+from utils.config_loader import load_config_rt, get_config_path, save_config_rt
 
 # --- CONFIGURATION ---
 cfg = load_config_rt("config.yaml") or {}
@@ -132,7 +132,7 @@ def save_config_results(original_config: dict, results_map: Dict[str, str], outp
                         new_group_proxies.append(p_name)
                 group["proxies"] = new_group_proxies
 
-    sava_config_rt(original_config, output_path)
+    save_config_rt(original_config, output_path)
 
 
 async def main():

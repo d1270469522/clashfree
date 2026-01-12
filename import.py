@@ -5,7 +5,7 @@ import sys
 from datetime import datetime
 
 from core.clash_api import ClashController
-from utils.config_loader import get_config_path, load_config, load_config_rt, sava_config_rt
+from utils.config_loader import get_config_path, load_config, save_config
 from utils.proxy_tools import random_emoji, sort_proxies, proxy_hash_name
 
 cfg = load_config("config.yaml") or {}
@@ -25,19 +25,19 @@ async def main():
     filename, ext = os.path.splitext(base)
     output_filename = f"{filename}{OUTPUT_SUFFIX}{ext}"
 
-    original_config = await load_config_rt("../clashfree/clash20260112.yml")
+    original_config = load_config("../clashfree/clash20260112.yml")
 
     new_proxies = {}
     for proxy in original_config["proxies"]:
         if new_proxy := await proxy_hash_name(proxy):
             new_proxies[new_proxy["name"]] = new_proxy
 
-    free_nodes = await load_config_rt("../FreeNodes/nodes/all.yaml")
+    free_nodes = load_config("../FreeNodes/nodes/all.yaml")
     for proxy in free_nodes["proxies"]:
         if new_proxy := await proxy_hash_name(proxy):
             new_proxies[new_proxy["name"]] = new_proxy
 
-    best_nodes = await load_config_rt("../BestClash/proxies.yaml")
+    best_nodes = load_config("../BestClash/proxies.yaml")
     for proxy in free_nodes["proxies"]:
         if new_proxy := await proxy_hash_name(proxy):
             new_proxies[new_proxy["name"]] = new_proxy
@@ -68,7 +68,7 @@ async def main():
 
     original_config["rules"] = [rule for rule in original_config["rules"] if not re.findall(r"[📹🎥🌍📲🤖Ⓜ️🍎📢]", rule)]
 
-    sava_config_rt(original_config, CLASH_CONFIG_PATH)
+    save_config(original_config, CLASH_CONFIG_PATH)
 
 
 if __name__ == "__main__":

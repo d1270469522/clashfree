@@ -30,7 +30,7 @@ def load_config(config_path="config.yaml"):
         return None
 
 
-def sava_config(config, output_path="checked.yaml"):
+def save_config(config, output_path="checked.yaml"):
     try:
         with open(output_path, "w", encoding="utf-8") as f:
             yaml.dump(
@@ -82,7 +82,7 @@ def load_config_rt(config_path="config.yaml"):
         return CommentedMap()
 
 
-def sava_config_rt(config, output_path="config.yaml"):
+def save_config_rt(config, output_path="config.yaml"):
     """
     Save configuration to yaml file with roundtrip preservation of comments.
     """
@@ -90,8 +90,13 @@ def sava_config_rt(config, output_path="config.yaml"):
         from ruamel.yaml import YAML
 
         yaml = YAML(typ="rt")
+        yaml.allow_unicode = True
+        yaml.default_flow_style = False
         with open(output_path, "w", encoding="utf-8") as f:
-            yaml.dump(config, f)
+            yaml.dump(
+                config,
+                f,
+            )
         print(f"\nSuccess! Saved updated config to: {output_path}")
     except Exception as e:
         print(f"Error saving config: {e}")
