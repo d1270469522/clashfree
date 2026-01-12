@@ -9,6 +9,7 @@ from core.ip_checker import IPChecker
 # Import Utils
 from utils.config_loader import get_config_path, load_config_rt, save_config_rt
 from utils.proxy_tools import format_proxy_name
+from utils.clash_config import clash_config
 
 # --- CONFIGURATION ---
 cfg = load_config_rt("config.yaml") or {}
@@ -131,7 +132,8 @@ def save_config_results(original_config: dict, results_map: Dict[str, str], outp
                         new_group_proxies.append(p_name)
                 group["proxies"] = new_group_proxies
 
-    save_config_rt(original_config, output_path)
+    new_config = clash_config(original_config, [x for x in original_config["proxies"] if "❌" not in x["name"]])
+    save_config_rt(new_config, output_path)
 
 
 async def main():

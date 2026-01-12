@@ -1,17 +1,20 @@
+from utils.proxy_tools import sort_proxies
 import re
 
 from ruamel.yaml import CommentedMap
 
 
 def clash_config(original_config: dict, proxies: dict | list | None = None) -> dict:
-    if proxies is None:
-        pass
-    elif isinstance(proxies, list):
-        original_config["proxies"] = proxies
+    new_proxies = []
+    if isinstance(proxies, list):
+        new_proxies = proxies
     elif isinstance(proxies, (dict, CommentedMap)):
-        original_config["proxies"] = list(proxies.values())
+        new_proxies = list(proxies.values())
     else:
-        pass
+        new_proxies = original_config["proxies"]
+
+    new_proxies = list({d["name"]: d for d in new_proxies}.values())
+    original_config["proxies"] = sort_proxies(new_proxies)
 
     new_groups = []
     if "proxy-groups" in original_config:
@@ -22,7 +25,7 @@ def clash_config(original_config: dict, proxies: dict | list | None = None) -> d
                     group["proxies"] = ["♻️ 自动选择", "DIRECT"]
                     new_groups.append(group.copy())
                 elif "♻️" in group_name:
-                    group["proxies"] = list(set(proxy["name"] for proxy in original_config["proxies"]))
+                    group["proxies"] = sort_proxies(list(set(proxy["name"] for proxy in original_config["proxies"])))
                     new_groups.append(group.copy())
                 elif re.findall(r"[🎯🛑🍃]", group_name):
                     new_groups.append(group.copy())

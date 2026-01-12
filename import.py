@@ -27,15 +27,19 @@ async def main():
 
     original_config = load_config_rt("profiles/clashfree.yaml")
     for proxy in original_config["proxies"]:
-        if new_proxy := await proxy_hash_name(proxy):
+        if new_proxy := await proxy_hash_name(proxy, True):
             new_proxies[new_proxy["name"]] = new_proxy
 
     for profile in ["freenodes", "bestclash", "haodaili"]:
+        if profile == "haodaili":
+            comment = False
+        else:
+            comment = True
         node_path = f"profiles/{profile}.yaml"
         if os.path.exists(node_path):
             config = load_config_rt(f"profiles/{profile}.yaml")
             for proxy in config.get("proxies") or []:
-                if new_proxy := await proxy_hash_name(proxy):
+                if new_proxy := await proxy_hash_name(proxy, comment):
                     new_proxies[new_proxy["name"]] = new_proxy
 
     new_config = clash_config(original_config, new_proxies)

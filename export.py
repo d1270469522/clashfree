@@ -45,10 +45,11 @@ async def main():
     hao_daili = load_config_rt(CLASH_BEST)
 
     old_proxy = CommentedMap()
-    for proxy in hao_daili.get("proxies"):
-        new_proxy = await proxy_hash_name(proxy.copy())
-        hash_name = new_proxy["name"]
-        old_proxy[hash_name] = proxy
+    if hao_daili and "proxies" in hao_daili:
+        for proxy in hao_daili.get("proxies") or []:
+            new_proxy = await proxy_hash_name(proxy.copy())
+            hash_name = new_proxy["name"]
+            old_proxy[hash_name] = proxy
 
     new_proxies = CommentedMap()
     for proxy in original_config["proxies"]:

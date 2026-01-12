@@ -6,7 +6,7 @@ import mmh3
 from ruamel.yaml import CommentedMap
 
 
-async def proxy_hash_name(proxy: dict | CommentedMap) -> dict | CommentedMap | None:
+async def proxy_hash_name(proxy: dict | CommentedMap, comment: bool = False) -> dict | CommentedMap | None:
     name = proxy["name"]
     proxy_type = proxy["type"]
     proxy_server = proxy["server"]
@@ -35,7 +35,7 @@ async def proxy_hash_name(proxy: dict | CommentedMap) -> dict | CommentedMap | N
     else:
         return
 
-    if isinstance(proxy, CommentedMap):
+    if comment and isinstance(proxy, CommentedMap):
         proxy.yaml_add_eol_comment(comment=name, key="name")
 
     if flag_emoji := re.findall(r"([🇦-🇿]{2})", f"{name}{proxy.get('country') or ''}"):

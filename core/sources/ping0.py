@@ -22,7 +22,7 @@ class Ping0Source(BaseCheckSource):
             if upper <= 10:
                 return "🌕"
             if upper <= 100:
-                return "🟡"
+                return "🌖"
             if upper <= 1000:
                 return "🌗"
             if upper <= 10000:
@@ -93,7 +93,7 @@ class Ping0Source(BaseCheckSource):
                 score_match = re.search(r'class="riskitem riskcurrent"[^>]*><span class="value">(\d+)%</span>', html)
                 if score_match:
                     result["pure_score"] = f"{score_match.group(1)}%"
-                    result["pure_emoji"] = self.get_emoji(result["pure_score"])
+                    result["pure_emoji"] = self.get_emoji_square(result["pure_score"])
 
                 # 4. Native
                 native_match = re.search(
