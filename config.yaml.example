@@ -4,6 +4,9 @@
 # False: 使用浏览器模拟检测，包含 Bot 比例，速度较慢
 fast_mode: True
 
+# 订阅名字，自动获取 yaml_path
+profiles_name: "ClashFree"
+
 # 你的 Clash 配置文件绝对路径 例如 'C:\Users\YourName\AppData\Roaming\clash\config.yaml'
 yaml_path: ''
 
@@ -11,7 +14,7 @@ yaml_path: ''
 clash_api_url: "http://127.0.0.1:9097"
 
 # Clash External Controller 外部控制密码 (如果没设置密码留空即可)
-clash_api_secret: ""
+clash_api_secret: "123456"
 
 
 #-------------------可选配置-----------------
