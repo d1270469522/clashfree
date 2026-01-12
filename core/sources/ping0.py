@@ -64,7 +64,7 @@ class Ping0Source(BaseCheckSource):
                 }
 
                 # 0. Flag
-                flag_match = re.search(r"/images/flag/[a-z]{2}\.png", html)
+                flag_match = re.search(r"IP 位置.*/images/flags/([a-z]{2})\.png", html, re.DOTALL)
                 if flag_match:
                     country_code = flag_match.group(1)
                     result["flag_emoji"] = code_to_flag_emoji(country_code)

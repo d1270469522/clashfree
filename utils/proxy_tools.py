@@ -23,7 +23,7 @@ async def proxy_hash_name(proxy: dict | CommentedMap) -> dict | CommentedMap | N
             case "hysteria":
                 fingerprint = f"{proxy_type}://{proxy['sni']}:{proxy['auth-str']}@{proxy_server}:{proxy_port}"
             case "hysteria2":
-                fingerprint = f"{proxy_type}://{proxy['sni']}:{proxy.get('auth') or ''}@{proxy_server}:{proxy_port}"
+                fingerprint = f"{proxy_type}://{proxy['sni']}:{proxy['auth']}@{proxy_server}:{proxy_port}"
             case _:
                 print(proxy_type)
     except Exception as e:
@@ -38,13 +38,12 @@ async def proxy_hash_name(proxy: dict | CommentedMap) -> dict | CommentedMap | N
     if isinstance(proxy, CommentedMap):
         proxy.yaml_add_eol_comment(comment=name, key="name")
 
-    if flag := re.findall(r"([🇦-🇿]{2})", f"{name}{proxy.get('country') or ''}"):
-        code = flag_emoji_to_code(flag[0])
-        proxy["name"] = f"{flag[0]}{code} {fingerprint}"
-        print(proxy["name"], name)
+    if flag_emoji := re.findall(r"([🇦-🇿]{2})", f"{name}{proxy.get('country') or ''}"):
+        proxy["name"] = f"{flag_emoji[0]} {fingerprint}"
+        print(proxy["name"], "<-", name)
     else:
         proxy["name"] = f"{fingerprint}"
-        print(proxy["name"], name)
+        print(proxy["name"], "<-", name)
 
     return proxy
 
@@ -76,16 +75,15 @@ def code_to_flag_emoji(code: str) -> str:
     return "".join(chr(ord(c) + 0x1F1E6 - ord("A")) for c in code.upper())
 
 
-def clean_proxy_name(name: str) -> str:
-    name = re.sub(r"\s*\|\s*free-nodes\s*", "", name).strip()
+def format_proxy_name(name: str) -> str:
     flag = re.findall(r"([🇦-🇿]{2})", name)
     if flag:
-        name = re.sub(r"([🇦-🇿]{2}|未知)", "", name).strip()
+        name = re.sub(r"([🇦-🇿]{2})", "", name).strip()
         code = flag_emoji_to_code(flag[0])
         if name.startswith(code):
-            name = f"{flag[0]} {name}"
+            name = f"{flag[0]}{name}"
         else:
-            name = f"{flag[0]} {code} {name}"
+            name = f"{flag[0]}{code} {name}"
     return name
 
 

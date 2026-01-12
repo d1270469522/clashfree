@@ -10,6 +10,7 @@ from core.ip_checker import IPChecker
 
 # Import Utils
 from utils.config_loader import load_config_rt, get_config_path, save_config_rt
+from utils.proxy_tools import format_proxy_name
 
 # --- CONFIGURATION ---
 cfg = load_config_rt("config.yaml") or {}
@@ -47,7 +48,7 @@ async def test_single_proxy(
     # 0. Super Fast
     delay = await controller.get_proxies_delay(proxy_name)
     print(f"  -> Delay {delay} ...")
-    if delay == 0 or delay > 4000:
+    if delay == 0 or delay > 3000:
         return {
             "full_string": "【❌ Error】",
             "ip": "Error",
@@ -113,7 +114,7 @@ def save_config_results(original_config: dict, results_map: Dict[str, str], outp
     for proxy in proxies:
         old_name = proxy["name"]
         if old_name in results_map:
-            new_name = f"{old_name} {results_map[old_name]}"
+            new_name = format_proxy_name(f"{old_name} {results_map[old_name]}")
             proxy["name"] = new_name
             name_mapping[old_name] = new_name
         new_proxies.append(proxy)
@@ -141,12 +142,7 @@ async def main():
         print(f"Error: Config file not found at {CLASH_CONFIG_PATH}")
         return
 
-    try:
-        with open(CLASH_CONFIG_PATH, "r", encoding="utf-8") as f:
-            config_data = yaml.full_load(f)
-    except Exception as e:
-        print(f"Error parsing YAML: {e}")
-        return
+    config_data = load_config_rt(CLASH_CONFIG_PATH)
 
     proxies = config_data.get("proxies", [])
     if not proxies:
@@ -207,7 +203,7 @@ async def main():
     output_filename = f"{filename}{OUTPUT_SUFFIX}{ext}"
     output_path = os.path.join(os.getcwd(), output_filename)
 
-    save_config_results(config_data, results_map, output_path)
+    save_config_results(config_data, results_map, CLASH_CONFIG_PATH)
 
 
 if __name__ == "__main__":

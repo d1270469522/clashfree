@@ -5,8 +5,9 @@ import sys
 from datetime import datetime
 
 from core.clash_api import ClashController
-from utils.config_loader import get_config_path, load_config, save_config
+from utils.config_loader import get_config_path, load_config_rt, save_config_rt, load_config
 from utils.proxy_tools import random_emoji, sort_proxies, proxy_hash_name
+from utils.clash_config import clash_config
 
 cfg = load_config("config.yaml") or {}
 if profiles_name := cfg.get("profiles_name"):
@@ -25,50 +26,24 @@ async def main():
     filename, ext = os.path.splitext(base)
     output_filename = f"{filename}{OUTPUT_SUFFIX}{ext}"
 
-    original_config = load_config("../clashfree/clash20260112.yml")
-
     new_proxies = {}
+
+    original_config = load_config_rt("profiles/clashfree.yaml")
     for proxy in original_config["proxies"]:
         if new_proxy := await proxy_hash_name(proxy):
             new_proxies[new_proxy["name"]] = new_proxy
 
-    free_nodes = load_config("../FreeNodes/nodes/all.yaml")
-    for proxy in free_nodes["proxies"]:
-        if new_proxy := await proxy_hash_name(proxy):
-            new_proxies[new_proxy["name"]] = new_proxy
+    for profile in ["freenodes", "bestclash", "haodaili"]:
+        node_path = f"profiles/{profile}.yaml"
+        if os.path.exists(node_path):
+            config = load_config_rt(f"profiles/{profile}.yaml")
+            for proxy in config.get("proxies") or []:
+                if new_proxy := await proxy_hash_name(proxy):
+                    new_proxies[new_proxy["name"]] = new_proxy
 
-    best_nodes = load_config("../BestClash/proxies.yaml")
-    for proxy in free_nodes["proxies"]:
-        if new_proxy := await proxy_hash_name(proxy):
-            new_proxies[new_proxy["name"]] = new_proxy
+    new_config = clash_config(original_config, new_proxies)
 
-    original_config["proxies"] = list(new_proxies.values())
-
-    # Update groups
-    new_groups = []
-    if "proxy-groups" in original_config:
-        for group in original_config["proxy-groups"]:
-            if "proxies" in group:
-                group_name = group["name"]
-                if "🚀" in group_name:
-                    group["proxies"] = ["♻️ 自动选择", "DIRECT"]
-                    new_groups.append(group.copy())
-                elif "♻️" in group_name:
-                    group["proxies"] = list(new_proxies.keys())
-                    new_groups.append(group.copy())
-                elif re.findall(r"[🎯🛑🍃]", group_name):
-                    new_groups.append(group.copy())
-                elif "🐟" in group_name:  # 漏网之鱼
-                    group["proxies"] = group["proxies"][:3]
-                    new_groups.append(group.copy())
-                else:
-                    print("🧹 清理配置:", group_name)
-
-    original_config["proxy-groups"] = new_groups
-
-    original_config["rules"] = [rule for rule in original_config["rules"] if not re.findall(r"[📹🎥🌍📲🤖Ⓜ️🍎📢]", rule)]
-
-    save_config(original_config, CLASH_CONFIG_PATH)
+    save_config_rt(new_config, CLASH_CONFIG_PATH)
 
 
 if __name__ == "__main__":

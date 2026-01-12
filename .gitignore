@@ -22,3 +22,4 @@ brain/
 .idea
 .venv
 .ruff_cache
+.clash_cache

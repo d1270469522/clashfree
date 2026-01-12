@@ -92,11 +92,9 @@ def save_config_rt(config, output_path="config.yaml"):
         yaml = YAML(typ="rt")
         yaml.allow_unicode = True
         yaml.default_flow_style = False
+        yaml.preserve_quotes = True
         with open(output_path, "w", encoding="utf-8") as f:
-            yaml.dump(
-                config,
-                f,
-            )
+            yaml.dump(config, f)
         print(f"\nSuccess! Saved updated config to: {output_path}")
     except Exception as e:
         print(f"Error saving config: {e}")
