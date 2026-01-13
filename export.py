@@ -36,7 +36,7 @@ async def main():
         if "♻️" in k and v["type"] == "URLTest":
             test_url = v["testUrl"]
             for name in v["all"]:
-                if "❌" not in name:
+                if "❌" not in name and "Timeout" not in name:
                     delay = await clash_controller.get_proxies_delay(name, test_url)
                     if 0 < delay < 3000:
                         print(name, delay, "⏱️")
