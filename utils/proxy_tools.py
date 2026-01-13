@@ -153,22 +153,22 @@ def get_emoji(percentage_str: str, theme: str = "circle") -> str:
 
 def sort_proxies(proxies: list[str | dict]) -> list[str]:
     # 定义排序顺序（索引越小，优先级越高）
-    SQUARE_ORDER = EMOJI_THEMES["square"]
-    CIRCLE_ORDER = EMOJI_THEMES["circle"]
-
-    SQUARE_PRIORITY = {e: i for i, e in enumerate(SQUARE_ORDER)}
-    CIRCLE_PRIORITY = {e: i for i, e in enumerate(CIRCLE_ORDER)}
+    square = list("⬜🟩🟨🟧🟥⬛")
+    circle = list("⚪🌕🟢🌖🟡🌗🟠🌘🔴🌑⚫")
+    SQUARE_PRIORITY = {e: i for i, e in enumerate(square)}
+    CIRCLE_PRIORITY = {e: i for i, e in enumerate(circle)}
 
     def get_priority(proxy):
         if isinstance(proxy, dict):
             proxy = proxy.get("name")
+
         # 提取所有可能的 emoji（只取前两个）
-        emojis = re.findall(r"[⬜🟩🟨🟧🟥⬛⚪🟢🟡🟠🔴⚫]", proxy)
+        emojis = re.findall(r"[⬜🟩🟨🟧🟥⬛⚪🟢🟡🟠🔴⚫🌕🌖🌗🌘🌑 ]", proxy)
         square_emoji = emojis[0] if len(emojis) > 0 else "⬛"
         circle_emoji = emojis[1] if len(emojis) > 1 else "⚫"
 
-        square_prio = SQUARE_PRIORITY.get(square_emoji, len(SQUARE_ORDER))
-        circle_prio = CIRCLE_PRIORITY.get(circle_emoji, len(CIRCLE_ORDER))
+        square_prio = SQUARE_PRIORITY.get(square_emoji, len(square))
+        circle_prio = CIRCLE_PRIORITY.get(circle_emoji, len(circle))
 
         return (square_prio, circle_prio)
 
