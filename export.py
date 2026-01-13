@@ -82,10 +82,10 @@ async def main():
     #    save_config_rt(best_clash, CLASH_BEST)
 
     name_counter = NameCounter()
-    for proxy in new_proxies:
+    for _, proxy in new_proxies.items():
         name = str(proxy["name"]).split()
-        name[1] = name_counter.count(name[0])
-        proxy["name"] = " ".join(name)
+        name[1] = f"{name_counter.count(name[0]):02d}"
+        proxy["name"] = f"{name[0]}-{name[1]}{''.join(name[2:])}"
     new_config = clash_config(original_config, new_proxies)
 
     save_config_rt(new_config, CLASH_FREE)
