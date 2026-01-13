@@ -83,7 +83,7 @@ async def main():
 
     name_counter = NameCounter()
     for proxy in new_proxies:
-        name = proxy["name"].split()
+        name = str(proxy["name"]).split()
         name[1] = name_counter.count(name[0])
         proxy["name"] = " ".join(name)
     new_config = clash_config(original_config, new_proxies)
