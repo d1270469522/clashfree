@@ -1,7 +1,9 @@
 import itertools
 import re
 import secrets
+from collections import defaultdict
 
+import babel
 import mmh3
 from ruamel.yaml import CommentedMap
 
@@ -59,6 +61,43 @@ def random_emoji() -> str:
     return secrets.choice(list(emojis))
 
 
+class NameCounter:
+    def __init__(self):
+        self._counter = defaultdict(int)
+
+    def count(self, name):
+        self._counter[name] += 1
+        return self._counter[name]
+
+    def get(self, name):
+        return self._counter[name]
+
+    def all_counts(self):
+        return dict(self._counter)
+
+
+def code_to_chinese(code, lang="zh"):
+    COUNTRY_CODE_MAP = {
+        "CN": "中国",
+        "HK": "香港",
+        "US": "美国",
+        "JP": "日本",
+        "DE": "德国",
+        "FR": "法国",
+        "KR": "韩国",
+        "RU": "俄罗斯",
+        "SG": "新加坡",
+    }
+    try:
+        code = code.upper()
+        if country := COUNTRY_CODE_MAP.get(code):
+            return country
+        locale = babel.Locale.parse(lang)
+        return locale.territories[code]
+    except KeyError:
+        return ""
+
+
 def flag_emoji_to_code(flag: str) -> str:
     """
     将国旗 emoji 转换为 ISO 3166-1 alpha-2 国家代码（大写双字母）
@@ -80,10 +119,11 @@ def format_proxy_name(name: str) -> str:
     if flag:
         name = re.sub(r"([🇦-🇿]{2})", "", name).strip()
         code = flag_emoji_to_code(flag[0])
+        chinese = code_to_chinese(code)
         if name.startswith(code):
             name = f"{flag[0]}{name}"
         else:
-            name = f"{flag[0]}{code} {name}"
+            name = f"{flag[0]}{code}{chinese} {name}"
     return name
 
 

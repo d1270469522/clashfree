@@ -7,7 +7,7 @@ from ruamel.yaml import CommentedMap
 from core.clash_api import ClashController
 from utils.clash_config import clash_config
 from utils.config_loader import get_config_path, load_config, load_config_rt, save_config_rt
-from utils.proxy_tools import proxy_hash_name, random_emoji
+from utils.proxy_tools import NameCounter, proxy_hash_name, random_emoji
 
 cfg = load_config("config.yaml") or {}
 if profiles_name := cfg.get("profiles_name"):
@@ -81,6 +81,11 @@ async def main():
     #                # best_clash.yaml_set_comment_before_after_key(key=uuid, before=f"Create {now_str}")
     #    save_config_rt(best_clash, CLASH_BEST)
 
+    name_counter = NameCounter()
+    for proxy in new_proxies:
+        name = proxy["name"].split()
+        name[1] = name_counter.count(name[0])
+        proxy["name"] = " ".join(name)
     new_config = clash_config(original_config, new_proxies)
 
     save_config_rt(new_config, CLASH_FREE)

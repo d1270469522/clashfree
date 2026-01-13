@@ -5,11 +5,11 @@ from typing import Any, Dict
 
 from core.clash_api import ClashController
 from core.ip_checker import IPChecker
+from utils.clash_config import clash_config
 
 # Import Utils
 from utils.config_loader import get_config_path, load_config_rt, save_config_rt
 from utils.proxy_tools import format_proxy_name
-from utils.clash_config import clash_config
 
 # --- CONFIGURATION ---
 cfg = load_config_rt("config.yaml") or {}

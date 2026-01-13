@@ -1,7 +1,8 @@
-from utils.proxy_tools import sort_proxies
 import re
 
 from ruamel.yaml import CommentedMap
+
+from utils.proxy_tools import sort_proxies
 
 
 def clash_config(original_config: dict, proxies: dict | list | None = None) -> dict:
